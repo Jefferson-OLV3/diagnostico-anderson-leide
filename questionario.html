@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Financeiro — Anderson & Leide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1F4E79 0%, #2E75B6 100%);
+    color: white;
+    padding: 32px 24px 28px;
+    text-align: center;
+  }
+
+  header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  header p  { font-size: 14px; opacity: 0.85; line-height: 1.5; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .intro-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border-left: 4px solid #2E75B6;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #4a5568;
+  }
+  .intro-card strong { color: #1a202c; }
+
+  .block {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .block-header {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .block-header.b1 { background: #1F4E79; }
+  .block-header.b2 { background: #375623; }
+  .block-header.b3 { background: #833C00; }
+  .block-header.b4 { background: #4a1d96; }
+
+  .block-body { padding: 20px; }
+
+  .q-item { margin-bottom: 24px; }
+  .q-item:last-child { margin-bottom: 0; }
+
+  .q-label {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+
+  .q-hint {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #2d3748;
+    background: #fafafa;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  textarea:focus, input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: #2E75B6;
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  .radio-group { display: flex; flex-direction: column; gap: 10px; }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fafafa;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 15px;
+    color: #2d3748;
+  }
+
+  .radio-option:hover { border-color: #2E75B6; background: #EBF3FB; }
+  .radio-option input[type="radio"] { accent-color: #2E75B6; width: 18px; height: 18px; flex-shrink: 0; }
+  .radio-option.selected { border-color: #2E75B6; background: #EBF3FB; }
+
+  .divider { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+
+  /* Result section */
+  #resultado { display: none; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+
+  .result-card h2 { font-size: 18px; color: #1F4E79; margin-bottom: 8px; }
+  .result-card p  { font-size: 14px; color: #4a5568; margin-bottom: 16px; line-height: 1.5; }
+
+  #texto-resultado {
+    background: #f7fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #2d3748;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: monospace;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #1F4E79, #2E75B6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+
+  .btn-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px;
+    background: #375623;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-copy:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-copy.copied { background: #276749; }
+
+  .required-note {
+    font-size: 12px;
+    color: #a0aec0;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .progress-bar-wrap {
+    background: #e2e8f0;
+    border-radius: 99px;
+    height: 6px;
+    margin: 16px 0 0;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #63b3ed, #2E75B6);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 6px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Diagnóstico Financeiro</h1>
+  <p>Anderson &amp; Leide — Consulta Privada<br>Preencha com calma. Não há resposta errada.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 de 18 perguntas respondidas</div>
+</header>
+
+<div class="container">
+
+  <div class="intro-card">
+    <strong>Por que estamos perguntando isso?</strong><br>
+    Algumas perguntas do plano financeiro foram feitas com base em estimativas. Para ajustar o plano à realidade de vocês, precisamos de alguns detalhes. As respostas ficam com o consultor e são usadas exclusivamente para o planejamento de vocês.
+  </div>
+
+  <form id="form" novalidate>
+
+    <!-- BLOCO 1 -->
+    <div class="block">
+      <div class="block-header b1">Bloco 1 — Dívidas</div>
+      <div class="block-body">
+
+        <div class="q-item">
+          <label class="q-label" for="q1">1. Dernando e Luciano são família de quem — do Anderson, da Leide, ou dos dois?</label>
+          <textarea id="q1" name="q1" placeholder="Escreva aqui..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q2">2. Alguma dessas dívidas tem prazo combinado, juros ou pressão de cobrança?</label>
+          <p class="q-hint">Ou são informais, sem urgência definida?</p>
+          <textarea id="q2" name="q2" placeholder="Ex: Dernando pediu pra receber até dezembro, Luciano não tem pressa..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q3">3. Há alguma outra dívida que não está na planilha?</label>
+          <p class="q-hint">Familiares, amigos, parcelamentos informais — qualquer valor que vocês devam.</p>
+          <textarea id="q3" name="q3" placeholder="Se não houver, escreva: Não."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q4">4. Existe algum motivo pelo qual uma das dívidas deve ser paga antes da outra?</label>
+          <p class="q-hint">Relação, situação financeira de quem emprestou, promessa feita...</p>
+          <textarea id="q4" name="q4" placeholder="Escreva aqui..."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BLOCO 2 -->
+    <div class="block">
+      <div class="block-header b2">Bloco 2 — Despesas que podem mudar</div>
+      <div class="block-body">
+
+        <div class="q-item">
+          <label class="q-label" for="q5">5. Me relembra o que é o Ohana. Vocês têm o contrato disponível?</label>
+          <textarea id="q5" name="q5" placeholder="O que é, pra quem é, e se o contrato está em mãos..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q6">6. O Ohana tem contrato com multa por cancelamento?</label>
+          <p class="q-hint">Se cancelar, o que muda concretamente no dia a dia da família?</p>
+          <div class="radio-group" id="q6-radios">
+            <label class="radio-option"><input type="radio" name="q6r" value="Sim, tem multa"> Sim, tem multa por cancelamento</label>
+            <label class="radio-option"><input type="radio" name="q6r" value="Não sei"> Não sei ao certo</label>
+            <label class="radio-option"><input type="radio" name="q6r" value="Não tem multa"> Não tem multa</label>
+          </div>
+          <br>
+          <textarea id="q6" name="q6" placeholder="O que mudaria no dia a dia se cancelar..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q7">7. O Curso de Inglês é para quem — Anderson, Leide, ou para um dos meninos?</label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="q7r" value="Anderson"> Anderson</label>
+            <label class="radio-option"><input type="radio" name="q7r" value="Leide"> Leide</label>
+            <label class="radio-option"><input type="radio" name="q7r" value="Um dos meninos"> Um dos meninos</label>
+            <label class="radio-option"><input type="radio" name="q7r" value="Mais de um"> Mais de um</label>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q8">8. Qual o objetivo do Curso de Inglês? Cancelar agora comprometeria esse objetivo?</label>
+          <textarea id="q8" name="q8" placeholder="Ex: trabalho, intercâmbio, escola dos filhos... e se interromper agora cria algum problema..."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BLOCO 3 -->
+    <div class="block">
+      <div class="block-header b3">Bloco 3 — Renda e entradas</div>
+      <div class="block-body">
+
+        <div class="q-item">
+          <label class="q-label" for="q9">9. O salário do Anderson varia porque depende de comissão, horas extras, ou outro motivo?</label>
+          <textarea id="q9" name="q9" placeholder="Explica como funciona a remuneração variável..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q10">10. Vocês têm alguma projeção de quanto será o salário variável nos próximos meses?</label>
+          <p class="q-hint">Mesmo que seja uma estimativa aproximada.</p>
+          <textarea id="q10" name="q10" placeholder="Ex: nos próximos 3 meses espero receber em torno de R$X porque..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q11">11. O que eram as "Outras Entradas" que apareceram em alguns meses da planilha?</label>
+          <p class="q-hint">Em maio/2025 entraram R$13.894 extras, por exemplo.</p>
+          <textarea id="q11" name="q11" placeholder="13° salário, venda de algo, serviço pontual, devolução..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q12">12. O consórcio da Porto Seguro é para o carro? Qual o percentual já pago? Vai até quando?</label>
+          <textarea id="q12" name="q12" placeholder="Ex: consórcio de carro, paguei X%, vai até ano Y..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q13">13. O imóvel que gera R$900/mês de aluguel: quando vence o contrato? O valor já foi reajustado nos últimos 12 meses? Existe contrato de locação?</label>
+          <textarea id="q13" name="q13" placeholder="Ex: contrato vence em mês/ano, último reajuste foi em..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q14">14. No cenário de um novo aluguel desse imóvel, qual seria o valor esperado e pra quando vocês imaginam que seria?</label>
+          <textarea id="q14" name="q14" placeholder="Ex: acredito que conseguiria alugar por R$X a partir de..."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BLOCO 4 -->
+    <div class="block">
+      <div class="block-header b4">Bloco 4 — Prioridades e limites</div>
+      <div class="block-body">
+
+        <div class="q-item">
+          <label class="q-label" for="q15">15. Das despesas mensais, quais vocês consideram inegociáveis — não podem ser cortadas de jeito nenhum?</label>
+          <textarea id="q15" name="q15" placeholder="Liste tudo que na visão de vocês não pode ser tocado..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q16">16. Vocês já tentaram fazer alguma renda extra nos últimos 2 anos? O que funcionou, o que não funcionou?</label>
+          <textarea id="q16" name="q16" placeholder="Pode incluir qualquer coisa: serviço, venda, bico..."></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q17">17. Qual dos dois tem mais tempo disponível para uma atividade de renda extra?</label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="q17r" value="Anderson"> Anderson</label>
+            <label class="radio-option"><input type="radio" name="q17r" value="Leide"> Leide</label>
+            <label class="radio-option"><input type="radio" name="q17r" value="Os dois igualmente"> Os dois igualmente</label>
+            <label class="radio-option"><input type="radio" name="q17r" value="Nenhum dos dois no momento"> Nenhum dos dois no momento</label>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="q-item">
+          <label class="q-label" for="q18">18. Se precisassem cortar R$500/mês agora, de onde viria esse corte?</label>
+          <textarea id="q18" name="q18" placeholder="Qual despesa vocês cortariam primeiro?"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="gerarResultado()">
+      ✅ Finalizar e gerar resumo
+    </button>
+    <p class="required-note">Responda o máximo possível — quanto mais detalhes, melhor o plano.</p>
+
+  </form>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+    <div class="result-card">
+      <h2>Resumo gerado com sucesso 🎉</h2>
+      <p>Copie o texto abaixo e envie para o seu consultor pelo WhatsApp. Basta selecionar todo o texto, copiar e colar na conversa.</p>
+      <div id="texto-resultado"></div>
+      <button class="btn-copy" id="btnCopy" onclick="copiarTexto()">
+        📋 Copiar tudo para o WhatsApp
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Radio buttons: highlight selected
+  document.querySelectorAll('.radio-option').forEach(label => {
+    label.addEventListener('click', function() {
+      const name = this.querySelector('input').name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+        inp.closest('.radio-option').classList.remove('selected');
+      });
+      this.classList.add('selected');
+      updateProgress();
+    });
+  });
+
+  // Textarea/input: update progress
+  document.querySelectorAll('textarea, input[type="text"]').forEach(el => {
+    el.addEventListener('input', updateProgress);
+  });
+
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function getRadio(name) {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    return checked ? checked.value : '';
+  }
+
+  function countAnswered() {
+    let count = 0;
+    const checks = [
+      getVal('q1'), getVal('q2'), getVal('q3'), getVal('q4'),
+      getVal('q5'), getRadio('q6r') || getVal('q6'), getRadio('q7r'),
+      getVal('q8'), getVal('q9'), getVal('q10'), getVal('q11'),
+      getVal('q12'), getVal('q13'), getVal('q14'), getVal('q15'),
+      getVal('q16'), getRadio('q17r'), getVal('q18')
+    ];
+    checks.forEach(v => { if (v) count++; });
+    return count;
+  }
+
+  function updateProgress() {
+    const answered = countAnswered();
+    const total = 18;
+    const pct = Math.round((answered / total) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = answered + ' de ' + total + ' perguntas respondidas';
+  }
+
+  function linha(num, pergunta, resposta) {
+    const r = resposta || '(não respondido)';
+    return `${num}. ${pergunta}\n→ ${r}\n`;
+  }
+
+  function gerarResultado() {
+    const q6radio = getRadio('q6r');
+    const q6text = getVal('q6');
+    const q6resp = [q6radio, q6text].filter(Boolean).join(' — ');
+
+    const respostas = [
+      linha('01', 'Dernando e Luciano são família de quem?', getVal('q1')),
+      linha('02', 'Alguma dívida tem prazo, juros ou pressão de cobrança?', getVal('q2')),
+      linha('03', 'Há outras dívidas fora da planilha?', getVal('q3')),
+      linha('04', 'Motivo para priorizar uma dívida antes da outra?', getVal('q4')),
+      linha('05', 'O que é o Ohana? Têm o contrato?', getVal('q5')),
+      linha('06', 'Ohana tem multa por cancelamento? O que muda?', q6resp),
+      linha('07', 'O Curso de Inglês é para quem?', getRadio('q7r')),
+      linha('08', 'Objetivo do inglês e impacto de cancelar', getVal('q8')),
+      linha('09', 'Por que o salário varia?', getVal('q9')),
+      linha('10', 'Projeção do salário variável nos próximos meses', getVal('q10')),
+      linha('11', 'O que eram as "Outras Entradas" da planilha?', getVal('q11')),
+      linha('12', 'Consórcio Porto Seguro: bem, % pago, prazo', getVal('q12')),
+      linha('13', 'Imóvel alugado: vencimento, reajuste, contrato', getVal('q13')),
+      linha('14', 'Novo aluguel do imóvel: valor esperado e quando', getVal('q14')),
+      linha('15', 'Despesas inegociáveis', getVal('q15')),
+      linha('16', 'Renda extra já tentada: o que funcionou ou não', getVal('q16')),
+      linha('17', 'Quem tem mais tempo para renda extra?', getRadio('q17r')),
+      linha('18', 'Se precisassem cortar R$500/mês, de onde viria?', getVal('q18')),
+    ];
+
+    const now = new Date();
+    const data = now.toLocaleDateString('pt-BR');
+    const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    const texto =
+`====================================
+DIAGNÓSTICO FINANCEIRO — ANDERSON & LEIDE
+Preenchido em: ${data} às ${hora}
+====================================
+
+${respostas.join('\n')}====================================
+Fim do questionário
+====================================`;
+
+    document.getElementById('texto-resultado').textContent = texto;
+    document.getElementById('resultado').style.display = 'block';
+    document.getElementById('form').style.display = 'none';
+
+    setTimeout(() => {
+      document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function copiarTexto() {
+    const texto = document.getElementById('texto-resultado').textContent;
+    navigator.clipboard.writeText(texto).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✅ Copiado! Agora cole no WhatsApp';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copiar tudo para o WhatsApp';
+        btn.classList.remove('copied');
+      }, 3000);
+    }).catch(() => {
+      // fallback para dispositivos sem clipboard API
+      const el = document.getElementById('texto-resultado');
+      const range = document.createRange();
+      range.selectNode(el);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✅ Copiado!';
+      setTimeout(() => { btn.textContent = '📋 Copiar tudo para o WhatsApp'; }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
